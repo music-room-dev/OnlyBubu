@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ONLYBUBU — Bubu (Leonardos)</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <meta name="description" content="ONLYBUBU - Bubu (Leonardos) — sussy vibes.">
+  <style>
+    :root{
+      --bg:#ffffff;
+      --accent:#ff6a00;
+      --muted:#666;
+      --suss-font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    html,body{height:100%;margin:0;background:var(--bg);font-family:var(--suss-font);color:#111}
+    header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid #eee}
+    .logo{height:48px;width:48px;border-radius:8px;object-fit:cover}
+    .brand{font-weight:800;color:var(--accent);letter-spacing:1px}
+    .nav{margin-left:auto;display:flex;gap:12px;align-items:center}
+    button, .btn{background:var(--accent);color:white;border:0;padding:8px 12px;border-radius:10px;cursor:pointer}
+    .container{max-width:1100px;margin:28px auto;padding:0 16px}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+    .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .preview video{width:100%;height:auto;border-radius:10px}
+    .preview .meta{display:flex;justify-content:space-between;margin-top:10px;align-items:center}
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:14px}
+    .media-thumb{position:relative;padding-top:60%;overflow:hidden;border-radius:10px;background:#111;cursor:pointer}
+    .media-thumb img, .media-thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .shorts-wrap{height:75vh;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:12px}
+    .short{height:75vh;display:flex;align-items:flex-end;justify-content:center;position:relative;scroll-snap-align:center}
+    .short video{width:100%;height:100%;object-fit:cover}
+    .short .short-ui{position:absolute;left:16px;bottom:20px;color:white;text-shadow:0 6px 16px rgba(0,0,0,0.6)}
+    .comments{margin-top:12px}
+    .comment{padding:10px;border-radius:10px;background:#fafafa;margin-bottom:8px}
+    .comment .meta{font-size:12px;color:var(--muted)}
+    .like-btn{background:transparent;border:0;color:var(--accent);cursor:pointer}
+    footer{padding:20px;text-align:center;color:var(--muted);font-size:14px;margin-top:28px;border-top:1px dashed #eee}
+    @media (max-width:900px){ .hero{grid-template-columns:1fr} .shorts-wrap{height:55vh} }
+    .sussy{border:2px dashed rgba(255,106,0,0.25);padding:8px;border-radius:8px}
+    .sus-badge{background:var(--accent);color:white;padding:6px 8px;border-radius:999px;font-weight:700}
+    /* small utilities */
+    .muted{color:var(--muted);font-size:13px}
+    .center{display:flex;align-items:center;gap:8px}
+    input, textarea { font-family: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="assets/logo.png" alt="ONLYBUBU" class="logo" onerror="this.style.display='none'">
+    <div>
+      <div class="brand">ONLYBUBU</div>
+      <div style="font-size:12px;color:var(--muted)">Bubu (Leonardos) • Sus vibes</div>
+    </div>
+    <nav class="nav">
+      <div id="walletDisplay">$0</div>
+      <button id="subscribeBtn" class="btn">Subscribe</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section style="margin-bottom:14px">
+      <div id="userArea" class="card center">
+        <div id="userPrompt">
+          <label style="font-weight:700;margin-right:8px">Nume:</label>
+          <input id="usernameInput" placeholder="ex: frate_tare" style="padding:8px;border-radius:8px;border:1px solid #eee">
+          <button id="enterBtn" class="btn">Intră</button>
+          <div class="muted" style="margin-left:12px">Folosește un nickname — e fake auth (dev), dar persistent.</div>
+        </div>
+        <div id="userInfo" style="display:none;width:100%;justify-content:space-between;align-items:center">
+          <div><strong id="currentUser"></strong> <span class="muted" id="subBadge"></span></div>
+          <div class="muted">Salut, frate 👋</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero">
+      <div>
+        <div class="card preview sussy">
+          <h2>Preview (Free) — Vezi un clip de probă</h2>
+          <video id="previewVideo" controls playsinline preload="metadata" poster="assets/preview-poster.png">
+            <source src="assets/preview.mp4" type="video/mp4">
+            Browserul tău nu suportă video HTML5.
+          </video>
+          <div class="meta">
+            <div>
+              <strong>Bubu Supreme — preview</strong>
+              <div style="font-size:12px;color:var(--muted)">Nu tot ce e sus, e suss... dar asta e.</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;color:var(--muted)">Gratis pentru noii useri</div>
+              <div style="margin-top:6px"><button id="playPreview" class="btn">Play</button></div>
+            </div>
+          </div>
+
+          <div class="comments">
+            <h3>Comentarii</h3>
+            <div id="commentsList" class="muted">Se încarcă comentarii...</div>
+
+            <form id="commentForm" style="margin-top:12px">
+              <input id="commentUser" placeholder="Nume (ex: fratele tău)" style="padding:8px;border-radius:8px;border:1px solid #eee;width:100%;box-sizing:border-box;margin-bottom:8px">
+              <textarea id="commentText" placeholder="Spune ceva sussy, folosește puțin română (ex: Bai, ce clip!)" style="width:100%;padding:8px;border-radius:8px;border:1px solid #eee;box-sizing:border-box"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                <button class="btn" type="submit">Trimite comentariu</button>
+                <div style="font-size:12px;color:var(--muted)">Respectă termenii, frate.</div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h3>Galerie</h3>
+          <div class="gallery-grid" id="gallery"></div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card sussy">
+          <h3>BubuShorts (Buburoll)</h3>
+          <div class="shorts-wrap" id="shortsWrap">
+            <div class="muted">Se încarcă...</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h4>Despre Bubu</h4>
+          <p style="font-size:14px;color:var(--muted)">Bubu (Leonardos) e tipul ăla sussy din cartier. Aici pui sufletul și glumele în comentarii — pune slang românesc: "frate", "boss", "misto", "hai că e tare" etc.</p>
+        </div>
+      </aside>
+    </section>
+
+    <footer>
+      © <span id="year"></span> ONLYBUBU — Toate drepturile rezervate. All rights reserved.
+    </footer>
+  </main>
+
+  <script>
+    // small frontend that talks to the backend API
+    const API = window.location.origin + '/api';
+    const LOCAL_USER_KEY = 'onlybubu_user'; // store username locally so it's persistent
+    const walletDisplay = document.getElementById('walletDisplay');
+    const subscribeBtn = document.getElementById('subscribeBtn');
+    const commentsList = document.getElementById('commentsList');
+    const commentForm = document.getElementById('commentForm');
+    const galleryEl = document.getElementById('gallery');
+    const shortsWrap = document.getElementById('shortsWrap');
+    const yearSpan = document.getElementById('year');
+    const currentUserEl = document.getElementById('currentUser');
+    const userPrompt = document.getElementById('userPrompt');
+    const userInfo = document.getElementById('userInfo');
+    const enterBtn = document.getElementById('enterBtn');
+    const usernameInput = document.getElementById('usernameInput');
+    const commentUser = document.getElementById('commentUser');
+    const subBadge = document.getElementById('subBadge');
+
+    yearSpan.textContent = new Date().getFullYear();
+
+    let USER = localStorage.getItem(LOCAL_USER_KEY) || null;
+    let walletState = { wallet: 0, subscribed: 0 };
+
+    // helpers
+    function setUserUI() {
+      if (USER) {
+        userPrompt.style.display = 'none';
+        userInfo.style.display = 'flex';
+        currentUserEl.textContent = USER;
+        commentUser.value = USER;
+      } else {
+        userPrompt.style.display = 'flex';
+        userInfo.style.display = 'none';
+      }
+    }
+
+    async function ensureUser(username) {
+      const res = await fetch(API + '/user', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username })
+      });
+      if (!res.ok) throw new Error('Failed creating user');
+      const u = await res.json();
+      // save local
+      localStorage.setItem(LOCAL_USER_KEY, u.username);
+      USER = u.username;
+      setUserUI();
+      await updateWalletUI();
+    }
+
+    enterBtn.addEventListener('click', async () => {
+      const val = (usernameInput.value || '').trim();
+      if (!val) return alert('Scrie un nume, frate!');
+      try {
+        await ensureUser(val);
+      } catch (err) {
+        alert('Eroare la creare user: ' + err.message);
+      }
+    });
+
+    // allow ENTER key
+    usernameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') enterBtn.click(); });
+
+    async function updateWalletUI() {
+      if (!USER) {
+        walletDisplay.textContent = '$0';
+        return;
+      }
+      const r = await fetch(API + '/wallet/' + encodeURIComponent(USER));
+      if (r.ok) {
+        const data = await r.json();
+        walletState = data;
+        walletDisplay.textContent = '$' + (data.wallet || 0);
+        translateSubBadge();
+      } else {
+        walletDisplay.textContent = '$0';
+      }
+    }
+
+    function translateSubBadge(){
+      subBadge.textContent = walletState.subscribed ? 'Subscribed ✓' : '';
+      subscribeBtn.disabled = walletState.subscribed === 1;
+      subscribeBtn.textContent = walletState.subscribed ? 'Subscribed' : 'Subscribe';
+    }
+
+    // subscribe
+    subscribeBtn.addEventListener('click', async () => {
+      if (!USER) return alert('Intră cu un username mai întâi!');
+      const res = await fetch(API + '/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: USER })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.message || 'Nu merge să te abonezi: ' + (data.message || 'error'));
+      } else {
+        walletState.wallet = data.wallet;
+        walletState.subscribed = data.subscribed;
+        updateWalletUI();
+        alert('Mulțam! Ai acces la toate Bubu Supreme videos.');
+      }
+    });
+
+    // preview play
+    document.getElementById('playPreview').addEventListener('click', () => {
+      document.getElementById('previewVideo').play();
+    });
+
+    // COMMENTS
+    async function loadComments() {
+      commentsList.innerHTML = 'Se încarcă...';
+      const r = await fetch(API + '/comments');
+      if (!r.ok) return commentsList.innerHTML = 'Eroare la încărcare comentarii';
+      const comments = await r.json();
+      if (!comments.length) return commentsList.innerHTML = '<div class="muted">Fii primul care comentează, frate!</div>';
+      commentsList.innerHTML = '';
+      comments.forEach(c => {
+        const div = document.createElement('div'); div.className = 'comment';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${escapeHtml(c.username || 'anon')}</strong>
+            <div class="meta">${new Date(c.created_at).toLocaleString()}</div>
+          </div>
+          <div style="margin-top:6px">${escapeHtml(c.text)}</div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+            <button class="like-btn" data-id="${c.id}">❤️ ${c.likes || 0}</button>
+            <button class="btn" data-reply="${c.id}">Răspunde</button>
+          </div>
+        `;
+        commentsList.appendChild(div);
+      });
+    }
+
+    commentForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = (commentUser.value || USER || 'anon').trim();
+      const text = (document.getElementById('commentText').value || '').trim();
+      if (!text) return alert('Scrie ceva, frate!');
+      const r = await fetch(API + '/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: user, text })
+      });
+      if (!r.ok) return alert('Eroare la postare comentariu');
+      document.getElementById('commentText').value = '';
+      await loadComments();
+    });
+
+    commentsList.addEventListener('click', async (e) => {
+      const likeBtn = e.target.closest('.like-btn');
+      if (likeBtn) {
+        const id = likeBtn.dataset.id;
+        await fetch(API + '/comments/' + id + '/like', { method: 'POST' });
+        await loadComments();
+      }
+      const replyBtn = e.target.closest('button[data-reply]');
+      if (replyBtn) {
+        const id = replyBtn.dataset.reply;
+        const card = replyBtn.closest('.comment');
+        const nameEl = card.querySelector('strong');
+        const who = nameEl ? nameEl.textContent : 'anon';
+        document.getElementById('commentUser').value = (USER || '');
+        document.getElementById('commentText').value = '@' + who + ' ';
+        document.getElementById('commentText').focus();
+      }
+    });
+
+    // MEDIA
+    async function loadMedia() {
+      const r = await fetch(API + '/media');
+      if (!r.ok) return console.warn('Failed to load media');
+      const items = await r.json();
+      // gallery (images & videos excluding type='short')
+      galleryEl.innerHTML = '';
+      items.filter(i => i.type !== 'short').forEach(item => {
+        const el = document.createElement('div'); el.className = 'media-thumb';
+        if (item.type === 'img') {
+          el.innerHTML = `<img src="${item.src}" alt="${escapeHtml(item.title || '')}">`;
+        } else {
+          el.innerHTML = `<video muted playsinline loop src="${item.src}"></video>`;
+        }
+        el.addEventListener('click', () => openLightbox(item));
+        galleryEl.appendChild(el);
+      });
+
+      // shorts
+      shortsWrap.innerHTML = '';
+      items.filter(i => i.type === 'short').forEach(item => {
+        const div = document.createElement('div'); div.className = 'short';
+        div.innerHTML = `
+          <video src="${item.src}" playsinline muted loop preload="metadata"></video>
+          <div class="short-ui"><strong>${escapeHtml(item.title || '')}</strong><div style="font-size:13px">#bubu #sussy</div></div>
+        `;
+        shortsWrap.appendChild(div);
+      });
+
+      // autoplay/pause logic
+      const players = shortsWrap.querySelectorAll('video');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(ent => {
+          if (ent.isIntersecting) ent.target.play();
+          else ent.target.pause();
+        });
+      }, { threshold: 0.75 });
+      players.forEach(p => observer.observe(p));
+    }
+
+    function openLightbox(item) {
+      const overlay = document.createElement('div');
+      overlay.style.position='fixed';overlay.style.inset=0;overlay.style.background='rgba(0,0,0,0.85)';
+      overlay.style.display='flex';overlay.style.alignItems='center';overlay.style.justifyContent='center';
+      overlay.style.zIndex=9999;
+      const box = document.createElement('div');box.style.maxWidth='90%';box.style.maxHeight='90%';box.style.borderRadius='12px';box.style.overflow='hidden';
+      if (item.type === 'img') {
+        const img = document.createElement('img'); img.src = item.src; img.style.maxWidth='100%'; img.style.maxHeight='100%';
+        box.appendChild(img);
+      } else {
+        // video
+        if (item.premium && walletState.subscribed !== 1) {
+          box.innerHTML = '<div style="padding:20px;color:white;text-align:center">Acesta e clip premium. Abonează-te ca să vezi tot!<br><button id="lightSubscribe" class="btn" style="margin-top:12px">Subscribe</button></div>';
+        } else {
+          const vid = document.createElement('video'); vid.src = item.src; vid.controls = true; vid.autoplay = true; vid.style.maxWidth='100%'; vid.style.maxHeight='100%';
+          box.appendChild(vid);
+        }
+      }
+      overlay.appendChild(box);
+      overlay.addEventListener('click', (ev) => { if (ev.target === overlay) document.body.removeChild(overlay); });
+      document.body.appendChild(overlay);
+      const lsBtn = document.getElementById('lightSubscribe');
+      if (lsBtn) lsBtn.addEventListener('click', async () => { await fetch(API + '/subscribe', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: USER }) }); await updateWalletUI(); document.body.removeChild(overlay); });
+    }
+
+    // small helpers
+    function escapeHtml(unsafe) { return (unsafe+'').replace(/[&<>\"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":\"&#039;\"}[m];}); }
+
+    // boot
+    (async function init(){
+      setUserUI();
+      if (USER) {
+        await ensureUser(USER).catch(()=>{ /* ignore errors */ });
+      }
+      await updateWalletUI();
+      await loadComments();
+      await loadMedia();
+      // set UI labels
+      translateSubBadge();
+    })();
+
+    // expose for debugging
+    window.ONLYBUBU = { updateWalletUI, loadComments, loadMedia };
+  </script>
+</body>
+</html>
